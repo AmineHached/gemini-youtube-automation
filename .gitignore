@@ -14,6 +14,7 @@ output/
 # Credentials & Sensitive Files
 client_secrets.json
 credentials.json
+secrets.json
 *.env
 .env
 encoded_client_secret.txt

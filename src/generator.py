@@ -11,6 +11,7 @@ from moviepy.editor import AudioFileClip, ImageClip, CompositeAudioClip, concate
 from moviepy.config import change_settings
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from pathlib import Path
+from .secrets import get_secret
 from pydub import AudioSegment
 
 # --- Configuration ---
@@ -27,9 +28,9 @@ if os.name == 'posix':
 
 def get_pexels_image(query, video_type):
     """Searches for a relevant image on Pexels and returns the image object."""
-    pexels_api_key = os.getenv("PEXELS_API_KEY")
+    pexels_api_key = get_secret("PEXELS_API_KEY")
     if not pexels_api_key:
-        print("⚠️ PEXELS_API_KEY not found. Using solid color background.")
+        print("⚠️ PEXELS_API_KEY not found in secrets.json or environment. Using solid color background.")
         return None
 
     orientation = 'landscape' if video_type == 'long' else 'portrait'
@@ -77,9 +78,12 @@ def generate_curriculum(previous_titles=None):
     """Generates the entire course curriculum using Gemini."""
     print("🤖 No content plan found. Generating a new curriculum from scratch...")
     try:
-        genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
-        # model = genai.GenerativeModel('gemini-1.5-flash')
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        google_api_key = get_secret("GOOGLE_API_KEY")
+        if not google_api_key:
+            raise KeyError("GOOGLE_API_KEY not found in secrets.json or environment variables.")
+        genai.configure(api_key=google_api_key)
+        # model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel('gemini-2.5-flash')
 
         #Optional: Add prior lesson titles for continuation
         history = ""
@@ -113,9 +117,12 @@ def generate_lesson_content(lesson_title):
     """Generates the content for one long-form lesson and its promotional short."""
     print(f"🤖 Generating content for lesson: '{lesson_title}'...")
     try:
-        genai.configure(api_key=os.environ["GOOGLE_API_KEY"])
-        # model = genai.GenerativeModel('gemini-1.5-flash')
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        google_api_key = get_secret("GOOGLE_API_KEY")
+        if not google_api_key:
+            raise KeyError("GOOGLE_API_KEY not found in secrets.json or environment variables.")
+        genai.configure(api_key=google_api_key)
+        # model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel('gemini-2.5-flash')
         prompt = f"""
         You are creating a lesson for the 'AI for Developers by {YOUR_NAME}' series. The topic is '{lesson_title}'.
         The style is: Assume the viewer is a beginner developer or non-tech person who wants to learn AI from scratch.
